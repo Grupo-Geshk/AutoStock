@@ -1,0 +1,8 @@
+node_modules
+dist
+
+# Fuente de la verdad (documentos del cliente, roadmap y memoria de trabajo): no se publica
+fuente/
+
+# Caché de herramientas de diseño
+.impeccable/

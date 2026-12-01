@@ -1,0 +1,375 @@
+@import "tailwindcss";
+
+
+@theme inline {
+  --font-sans: "Barlow", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Barlow Semi Condensed", "Barlow", ui-sans-serif, sans-serif;
+  --color-brand: var(--brand);
+  --color-brand-foreground: var(--brand-foreground);
+  --color-brand-muted: var(--brand-muted);
+  --color-signal: var(--signal);
+  --color-signal-foreground: var(--signal-foreground);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-navy: var(--navy);
+  --color-navy-muted: var(--navy-muted);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+}
+
+:root {
+  --radius: 0.625rem;
+
+  /* Marca AutoClient: violeta tinta + ámbar señal */
+  --brand: oklch(0.47 0.17 288);            /* ~#6341bb */
+  --brand-foreground: oklch(0.985 0 0);
+  --brand-muted: oklch(0.95 0.03 288);
+  --signal: oklch(0.8 0.14 80);             /* ~#edb442 */
+  --signal-foreground: oklch(0.25 0.05 288);
+  --ink: oklch(0.22 0.05 290);              /* violeta casi negro */
+  --ink-soft: oklch(0.3 0.06 290);
+  /* Cotizaciones en matriz: azul oscuro, para no confundirlas con la factura */
+  --navy: oklch(0.27 0.08 258);
+  --navy-muted: oklch(0.95 0.025 250);
+
+  --background: oklch(0.985 0.003 290);
+  --foreground: oklch(0.18 0.02 290);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.18 0.02 290);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.18 0.02 290);
+  --primary: oklch(0.47 0.17 288);
+  --primary-foreground: oklch(0.985 0 0);
+  --secondary: oklch(0.96 0.01 290);
+  --secondary-foreground: oklch(0.25 0.05 290);
+  --muted: oklch(0.96 0.01 290);
+  --muted-foreground: oklch(0.5 0.02 290);
+  --accent: oklch(0.95 0.03 288);
+  --accent-foreground: oklch(0.35 0.12 288);
+  --destructive: oklch(0.52 0.22 27.325);
+  --border: oklch(0.92 0.008 290);
+  --input: oklch(0.92 0.008 290);
+  --ring: oklch(0.47 0.17 288);
+  --chart-1: oklch(0.646 0.222 41.116);
+  --chart-2: oklch(0.6 0.118 184.704);
+  --chart-3: oklch(0.398 0.07 227.392);
+  --chart-4: oklch(0.828 0.189 84.429);
+  --chart-5: oklch(0.769 0.188 70.08);
+  --sidebar: oklch(0.99 0.002 290);
+  --sidebar-foreground: oklch(0.3 0.03 290);
+  --sidebar-primary: oklch(0.47 0.17 288);
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-accent: oklch(0.95 0.03 288);
+  --sidebar-accent-foreground: oklch(0.35 0.12 288);
+  --sidebar-border: oklch(0.92 0.008 290);
+  --sidebar-ring: oklch(0.47 0.17 288);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+  }
+  h1, h2, h3 {
+    font-family: var(--font-display);
+    letter-spacing: -0.01em;
+  }
+}
+
+/* Trama tipo plano técnico para superficies de marca (sidebar, login) */
+.blueprint-surface {
+  background-color: var(--ink);
+  background-image:
+    linear-gradient(oklch(1 0 0 / 3.5%) 1px, transparent 1px),
+    linear-gradient(90deg, oklch(1 0 0 / 3.5%) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+/* Hand-drawn sketch card effect */
+.hand-drawn-card {
+  box-shadow:
+    0 0 0 1px rgba(0, 0, 0, 0.03),
+    0 1px 3px rgba(0, 0, 0, 0.06),
+    0 2px 8px rgba(0, 0, 0, 0.04);
+  transition: box-shadow 0.2s ease;
+}
+/* ==========================================================================
+   Fundamentos de interacción (auditoría de diseño 2026-10)
+   Sin colores nuevos: solo movimiento, foco y ajustes de legibilidad.
+   ========================================================================== */
+
+:root {
+  /* Curvas y tiempos compartidos: salidas rápidas y suaves, nada rebotón. */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-fast: 150ms;
+  --dur-base: 220ms;
+  --dur-slow: 320ms;
+}
+
+@layer base {
+  html {
+    /* Evita el salto horizontal al aparecer/desaparecer la barra de scroll */
+    scrollbar-gutter: stable;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* Foco visible y consistente para teclado (no aparece con el mouse) */
+  :where(a, button, input, select, textarea, [role="button"], [tabindex]):focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+    border-radius: 0.375rem;
+  }
+
+  /* iOS hace zoom en inputs con fuente < 16px: en móvil se fija en 16px */
+  @media (max-width: 639px) {
+    input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+    select,
+    textarea {
+      font-size: 16px;
+    }
+  }
+
+  button:not(:disabled),
+  [role="button"] {
+    cursor: pointer;
+  }
+}
+
+/* Entrada de contenido: fade + leve subida. Escalonar con style={{ "--i": n }} */
+@keyframes ac-enter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes ac-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@utility animate-enter {
+  animation: ac-enter var(--dur-slow) var(--ease-out) backwards;
+  animation-delay: calc(min(var(--i, 0), 10) * 35ms);
+}
+
+@utility animate-fade {
+  animation: ac-fade var(--dur-base) var(--ease-out) backwards;
+}
+
+/* Feedback táctil al presionar botones y tarjetas */
+@utility pressable {
+  transition-property: transform, background-color, border-color, box-shadow, color, opacity;
+  transition-duration: var(--dur-fast);
+  transition-timing-function: var(--ease-out);
+  &:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+}
+
+/* Tarjeta interactiva: se eleva levemente al pasar el mouse */
+@utility lift {
+  transition-property: transform, box-shadow, border-color;
+  transition-duration: var(--dur-base);
+  transition-timing-function: var(--ease-out);
+  @media (hover: hover) {
+    &:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px -12px oklch(0.22 0.05 290 / 0.25);
+    }
+  }
+}
+
+/* Área del inicio en grande (diálogo): el fondo se oscurece y el contenido
+   aparece cuando la tarjeta ya casi terminó de crecer, para que el texto no se deforme */
+.area-dialog::backdrop {
+  background: oklch(0.22 0.05 290 / 0.45);
+  backdrop-filter: blur(4px);
+  animation: ac-fade 240ms var(--ease-out);
+}
+.area-dialog-body {
+  animation: ac-fade 180ms var(--ease-out) 120ms backwards;
+}
+.area-dialog.is-closing .area-dialog-body {
+  opacity: 0;
+  transition: opacity 90ms ease-out;
+}
+.area-dialog.is-closing::backdrop {
+  opacity: 0;
+  transition: opacity 200ms ease-out;
+}
+
+/* Respeta "reducir movimiento" del sistema operativo */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    animation-delay: 0ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Popovers y menús: entran desde su disparador (origin-aware), rápidos */
+@keyframes ac-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.97) translateY(-4px);
+  }
+}
+
+@utility animate-pop {
+  animation: ac-pop var(--dur-fast) var(--ease-out) backwards;
+  transform-origin: top right;
+}
+
+/* Barras de datos: crecen desde la izquierda una sola vez al montar */
+@keyframes ac-grow {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@utility animate-grow {
+  transform-origin: left center;
+  animation: ac-grow 600ms var(--ease-out) backwards;
+  animation-delay: calc(120ms + min(var(--i, 0), 10) * 50ms);
+}
+
+/* Columnas (estadísticas): crecen desde la base */
+@keyframes ac-grow-y {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+@utility animate-grow-y {
+  transform-origin: bottom center;
+  animation: ac-grow-y 600ms var(--ease-out) backwards;
+  animation-delay: calc(120ms + min(var(--i, 0), 10) * 50ms);
+}
+
+/* Línea de vida (detalle de servicio): cada paso aparece tras el tramo que lo
+   une al anterior, así el recorrido se "dibuja" de izquierda a derecha. */
+@keyframes ac-step {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+
+@utility animate-step {
+  animation: ac-step 260ms var(--ease-out) backwards;
+  animation-delay: calc(80ms + var(--i, 0) * 140ms);
+}
+
+@utility animate-step-line {
+  transform-origin: left center;
+  animation: ac-grow 160ms linear backwards;
+  animation-delay: calc(80ms + var(--i, 0) * 140ms - 120ms);
+}
+
+/* Pulso suave del paso en curso. Se apaga con prefers-reduced-motion. */
+@keyframes ac-ping {
+  0% {
+    transform: scale(1);
+    opacity: 0.45;
+  }
+  80%,
+  100% {
+    transform: scale(2.2);
+    opacity: 0;
+  }
+}
+
+@utility animate-step-ping {
+  animation: ac-ping 2s var(--ease-out) infinite;
+  animation-delay: 700ms;
+}
+
+/* Selección de texto y caret con la marca (superficies del navegador) */
+@layer base {
+  ::selection {
+    background: oklch(0.47 0.17 288 / 0.18);
+  }
+  input,
+  textarea {
+    caret-color: var(--brand);
+  }
+}
+
+/* Cambio de sección: solo fundido corto. Se ve decenas de veces al día, así que
+   sin desplazamiento y por debajo de 200ms (antes subía 6px en 320ms). */
+@utility animate-route {
+  animation: ac-fade var(--dur-fast) var(--ease-out) backwards;
+}
+
+/* ==========================================================================
+   Auto Stock: complementos propios (misma paleta que AutoClient)
+   ========================================================================== */
+@utility scrollbar-none {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* Código de pieza: monoespaciado discreto para OEM, internos y barras */
+.code {
+  font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  font-size: 0.8125rem;
+  letter-spacing: -0.01em;
+}
+
+/* Factura: al imprimir o guardar en PDF se conservan los colores de la matriz */
+@media print {
+  .no-print { display: none !important; }
+  body { background: white; }
+  .invoice-matrix, .invoice-matrix *, .client-sheet, .client-sheet * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
