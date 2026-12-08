@@ -4,7 +4,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import {
-  LifeBuoy, LogOut, Plus, KeyRound, ShieldCheck, ArrowRight, ArrowLeft, CircleAlert, Store, Users, Copy, Check, Pause, Play, Pencil, RefreshCw, Eye, EyeOff, Wand2,
+  LifeBuoy, LogOut, Plus, KeyRound, ShieldCheck, ArrowRight, ArrowLeft, CircleAlert, Store, Users, Copy, Check, Pause, Play, Pencil, RefreshCw, Eye, EyeOff, Wand2, Trash2,
 } from "lucide-react";
 import Modal, { ModalField } from "@/components/ui/Modal";
 import { Card, SearchInput } from "@/components/ui/kit";
@@ -410,6 +410,8 @@ function TenantDetail({ tenant, onBack, onChanged, onIssued }) {
   const [error, setError] = useState("");
   const [adding, setAdding] = useState(false);
   const [pwFor, setPwFor] = useState(null);
+  const [editing, setEditing] = useState(null);
+  const [deleting, setDeleting] = useState(null);
   const [renaming, setRenaming] = useState(false);
   const [confirmSuspend, setConfirmSuspend] = useState(false);
   const base = `/platform/tenants/${tenant.id}`;
@@ -523,6 +525,7 @@ function TenantDetail({ tenant, onBack, onChanged, onIssued }) {
                       </span>
                       <span className="block truncate text-xs text-muted-foreground">
                         {u.email} · {u.lastLoginAt ? `Último acceso ${ago(u.lastLoginAt).toLowerCase()}` : "Nunca ha entrado"}
+                        {!u.hasPassword && <span className="font-semibold text-amber-700"> · Sin contraseña: asígnale una</span>}
                       </span>
                     </span>
                   </div>
@@ -541,6 +544,9 @@ function TenantDetail({ tenant, onBack, onChanged, onIssued }) {
                         </option>
                       ))}
                     </select>
+                    <button type="button" className={`${modalStyles.secondary} h-9 px-3`} onClick={() => setEditing(u)}>
+                      <Pencil size={15} /> Editar
+                    </button>
                     <button type="button" className={`${modalStyles.secondary} h-9 px-3`} onClick={() => setPwFor(u)}>
                       <KeyRound size={15} /> Contraseña
                     </button>
@@ -552,6 +558,16 @@ function TenantDetail({ tenant, onBack, onChanged, onIssued }) {
                       onClick={() => patchUser(u, { active: !u.isActive })}
                     >
                       {u.isActive ? "Desactivar" : "Activar"}
+                    </button>
+                    <button
+                      type="button"
+                      className="pressable inline-grid h-9 w-9 shrink-0 place-items-center rounded-lg border border-border bg-card text-red-600 hover:bg-red-50 disabled:opacity-50"
+                      disabled={lastAdmin}
+                      aria-label={`Eliminar a ${u.fullName}`}
+                      title={lastAdmin ? "Es el único Administrador activo" : "Eliminar cuenta"}
+                      onClick={() => setDeleting(u)}
+                    >
+                      <Trash2 size={15} aria-hidden="true" />
                     </button>
                   </div>
                 </li>
@@ -584,6 +600,47 @@ function TenantDetail({ tenant, onBack, onChanged, onIssued }) {
           setPwFor(null);
           load();
         }}
+      />
+      <EditUser
+        user={editing}
+        onClose={() => setEditing(null)}
+        onSave={async (patch) => {
+          await api.patch(`${base}/users/${editing.id}`, patch);
+          setEditing(null);
+          await load();
+          onChanged();
+        }}
+      />
+      <Modal
+        open={!!deleting}
+        onClose={() => setDeleting(null)}
+        size="sm"
+        title={deleting ? `¿Eliminar a ${deleting.fullName}?` : ""}
+        description="La cuenta se borra y ya no podrá entrar. Lo que hizo (ventas, movimientos, historial) se conserva con su nombre. Si solo quieres quitarle el acceso por un tiempo, usa Desactivar."
+        footer={
+          <>
+            <button type="button" className={modalStyles.secondary} onClick={() => setDeleting(null)}>
+              Cancelar
+            </button>
+            <button
+              type="button"
+              className={modalStyles.danger}
+              onClick={async () => {
+                try {
+                  await api.del(`${base}/users/${deleting.id}`);
+                  setDeleting(null);
+                  await load();
+                  onChanged();
+                } catch (e) {
+                  setDeleting(null);
+                  setError(e.message);
+                }
+              }}
+            >
+              Eliminar cuenta
+            </button>
+          </>
+        }
       />
       <Rename
         open={renaming}
@@ -707,8 +764,12 @@ function SetPassword({ user, onClose, onSave }) {
       onClose={onClose}
       closeOnBackdrop={false}
       size="sm"
-      title="Asignar contraseña"
-      description={user ? `${user.fullName} · ${user.email}. Se cierran sus sesiones abiertas.` : ""}
+      title={user ? `Contraseña nueva para ${user.fullName}` : ""}
+      description={
+        user
+          ? `Las contraseñas se guardan cifradas: nadie, ni tú, puede ver la actual. Esta la reemplaza solo cuando presionas «Guardar contraseña»; si cancelas, sigue la de antes. Se cierran sus sesiones abiertas.`
+          : ""
+      }
       footer={
         <>
           <button type="button" className={modalStyles.secondary} onClick={onClose}>
@@ -737,6 +798,67 @@ function SetPassword({ user, onClose, onSave }) {
     >
       <div className="space-y-4">
         <PasswordField label="Contraseña nueva" hint={`Mínimo ${MIN} caracteres.`} value={password} onChange={setPassword} />
+        <ErrorNote>{error}</ErrorNote>
+      </div>
+    </Modal>
+  );
+}
+
+function EditUser({ user, onClose, onSave }) {
+  const [f, setF] = useState({ fullName: "", email: "", phone: "", title: "" });
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+  useEffect(() => {
+    if (user) {
+      setF({ fullName: user.fullName, email: user.email, phone: user.phone || "", title: user.title || "" });
+      setError("");
+    }
+  }, [user]);
+  const set = (k) => (e) => setF((x) => ({ ...x, [k]: e.target.value }));
+  const ok = f.fullName.trim() && f.email.includes("@");
+  const save = async () => {
+    setBusy(true);
+    setError("");
+    try {
+      await onSave({ fullName: f.fullName.trim(), email: f.email.trim(), phone: f.phone.trim(), title: f.title.trim() });
+    } catch (e) {
+      setError(e.message);
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <Modal
+      open={!!user}
+      onClose={onClose}
+      title="Editar usuario"
+      description="Si cambias el correo, desde ahora entra con el correo nuevo y la misma contraseña."
+      footer={
+        <>
+          <button type="button" className={modalStyles.secondary} onClick={onClose}>
+            Cancelar
+          </button>
+          <button type="button" className={modalStyles.primary} disabled={!ok || busy} onClick={save}>
+            {busy ? "Guardando…" : "Guardar cambios"}
+          </button>
+        </>
+      }
+    >
+      <div className="space-y-4">
+        <ModalField label="Nombre completo">
+          <input className={modalStyles.input} value={f.fullName} onChange={set("fullName")} />
+        </ModalField>
+        <ModalField label="Correo">
+          <input className={modalStyles.input} type="email" value={f.email} onChange={set("email")} autoComplete="off" />
+        </ModalField>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <ModalField label="Teléfono (opcional)">
+            <input className={modalStyles.input} value={f.phone} onChange={set("phone")} inputMode="tel" />
+          </ModalField>
+          <ModalField label="Cargo (opcional)">
+            <input className={modalStyles.input} value={f.title} onChange={set("title")} />
+          </ModalField>
+        </div>
         <ErrorNote>{error}</ErrorNote>
       </div>
     </Modal>
