@@ -1,9 +1,10 @@
 import { useEffect, useState } from "react";
 import { Outlet, useLocation, NavLink } from "react-router-dom";
-import { Menu as MenuIcon, FlaskConical, UserRound, Lock, House, PanelLeftClose, PanelLeftOpen, ArrowLeft } from "lucide-react";
+import { Menu as MenuIcon, Plug, FlaskConical, UserRound, Lock, House, PanelLeftClose, PanelLeftOpen, ArrowLeft } from "lucide-react";
 import { useScrollMemory, useGoBack } from "@/lib/scroll";
 import { Link } from "react-router-dom";
 import { useRole } from "@/lib/role";
+import { API_MODE, isConnected } from "@/lib/api";
 import Sidebar from "./Sidebar";
 import { ALL_NAV, MOBILE_TABS, SUB_HELP, HOME } from "./nav";
 import { PhaseTag, InfoTip } from "@/components/ui/kit";
@@ -162,6 +163,7 @@ export default function AppLayout() {
                 <span className="sr-only sm:hidden">Inicio</span>
               </Link>
             )}
+            {!API_MODE && (
             <span
               className="inline-flex items-center gap-1.5 rounded-full border border-signal/40 bg-signal/15 px-2.5 py-1.5 text-xs font-semibold text-signal-foreground"
               title="Versión de demostración: datos ficticios guardados solo en este navegador"
@@ -169,6 +171,7 @@ export default function AppLayout() {
               <FlaskConical size={14} />
               <span className="hidden sm:inline">Demo · datos ficticios</span>
             </span>
+            )}
             <span className="hidden sm:inline-flex items-center gap-1.5 text-xs font-semibold rounded-full border border-brand/20 bg-brand-muted text-brand px-3 py-1.5" title={does}>
               <UserRound size={14} />
               {roleLabel}
@@ -184,6 +187,17 @@ export default function AppLayout() {
               </div>
               <h2 className="text-lg font-bold">Esta sección no es para el rol {roleLabel}</h2>
               <p className="mt-1 text-sm text-muted-foreground">{does}</p>
+              <Link to="/app/inicio" className="mt-4 inline-flex text-sm font-semibold text-brand hover:underline">
+                Ir a mi inicio
+              </Link>
+            </div>
+          ) : section && !isConnected(section.path) ? (
+            <div className="mx-auto max-w-lg rounded-2xl border border-dashed border-border bg-card px-6 py-12 text-center">
+              <div className="mx-auto mb-3 grid h-11 w-11 place-items-center rounded-xl bg-muted text-muted-foreground">
+                <Plug size={20} aria-hidden="true" />
+              </div>
+              <h2 className="text-lg font-bold">{section.label}: en conexión</h2>
+              <p className="mt-1 text-sm text-muted-foreground">Esta sección se está conectando con la base de datos. Mientras tanto no muestra datos para no confundir con información de prueba.</p>
               <Link to="/app/inicio" className="mt-4 inline-flex text-sm font-semibold text-brand hover:underline">
                 Ir a mi inicio
               </Link>

@@ -10,6 +10,7 @@ import { createContext, useContext, useEffect, useMemo, useState } from "react";
 import { Navigate } from "react-router-dom";
 import { pageEnabled } from "@/lib/features";
 import { useDemo } from "@/store/DemoStore";
+import { API_MODE, refreshSession, logout as apiLogout } from "@/lib/api";
 
 export const SESSION_KEY = "autostock-sesion";
 // Nombre de quien tiene la sesión, para que el historial sepa quién hizo cada cosa
@@ -96,7 +97,68 @@ const write = (k, v) => {
 
 const Ctx = createContext(null);
 
+// Permisos de pantalla según el rol (iguales en la demo y con el servidor)
+function roleValue(role, me, login, logout, extra = {}) {
+  const r = ROLES[role];
+  return {
+    role,
+    userId: me.id,
+    user: me.name,
+    me,
+    ...r,
+    ...extra,
+    login,
+    logout,
+    can: {
+      costs: r.costs,
+      approve: r.approve,
+      balance: !!r.balance,
+      price: !!r.price,
+      discount: !!r.discount,
+      parts: !!r.parts,
+      users: !!r.users,
+      page: (p) => p === "inicio" || (r.pages.includes(p) && pageEnabled(p)),
+    },
+  };
+}
+
+// La persona como la devuelve /api/auth/me, en la forma que usan las pantallas
+const fromApi = (m) => ({ id: m.id, name: m.name, email: m.email, role: m.role, title: m.title, active: true, isSupport: m.isSupport });
+
 export function RoleProvider({ children }) {
+  return API_MODE ? <ApiRoleProvider>{children}</ApiRoleProvider> : <DemoRoleProvider>{children}</DemoRoleProvider>;
+}
+
+/** Con servidor: la sesión sale de la cookie (refresh) y la persona de /api/auth/me. */
+function ApiRoleProvider({ children }) {
+  const [me, setMe] = useState(undefined); // undefined: revisando la sesión; null: sin sesión
+
+  useEffect(() => {
+    let alive = true;
+    refreshSession().then((m) => alive && setMe(m ? fromApi(m) : null));
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (me) write(ACTOR_KEY, me.name);
+  }, [me]);
+
+  const value = useMemo(() => {
+    const login = (m) => setMe(fromApi(m));
+    const logout = () => {
+      apiLogout().catch(() => {});
+      setMe(null);
+    };
+    if (!me) return { loading: me === undefined, signedIn: false, me: null, login, logout, can: { page: () => false } };
+    // Soporte solo administra usuarios; se trata como Administrador para las pantallas
+    return roleValue(ROLES[me.role] ? me.role : "admin", me, login, logout, { signedIn: true, loading: false });
+  }, [me]);
+  return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
+}
+
+function DemoRoleProvider({ children }) {
   const { state } = useDemo();
   const users = state.settings.users;
   const [userId, setUserId] = useState(() => read(SESSION_KEY));
@@ -108,38 +170,40 @@ export function RoleProvider({ children }) {
     write(ACTOR_KEY, me.name);
   }, [me.name]);
 
-  const value = useMemo(() => {
-    const r = ROLES[role];
-    return {
-      role,
-      userId: me.id,
-      user: me.name,
-      me,
-      ...r,
-      login: (id) => {
-        write(SESSION_KEY, id);
-        setUserId(id);
-      },
-      logout: () => {
-        write(SESSION_KEY, null);
-        setUserId(null);
-      },
-      can: {
-        costs: r.costs,
-        approve: r.approve,
-        balance: !!r.balance,
-        price: !!r.price,
-        discount: !!r.discount,
-        parts: !!r.parts,
-        users: !!r.users,
-        page: (p) => p === "inicio" || (r.pages.includes(p) && pageEnabled(p)),
-      },
-    };
-  }, [role, me]);
+  const value = useMemo(
+    () =>
+      roleValue(
+        role,
+        me,
+        (id) => {
+          write(SESSION_KEY, id);
+          setUserId(id);
+        },
+        () => {
+          write(SESSION_KEY, null);
+          setUserId(null);
+        },
+        { signedIn: true, loading: false },
+      ),
+    [role, me],
+  );
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
 
 export const useRole = () => useContext(Ctx);
+
+/** Con servidor: sin sesión vuelve al inicio de sesión; mientras se revisa, una pantalla de espera. */
+export function RequireSession({ children }) {
+  const { loading, signedIn } = useRole();
+  if (loading)
+    return (
+      <div className="grid min-h-dvh place-items-center bg-background text-sm text-muted-foreground" role="status">
+        Revisando tu sesión…
+      </div>
+    );
+  if (!signedIn) return <Navigate to="/" replace />;
+  return children;
+}
 
 // Todos los roles entran por el Inicio (galería de áreas filtrada por su rol)
 export function RoleHome() {

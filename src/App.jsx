@@ -28,7 +28,8 @@ import Returns from "@/pages/Returns";
 import Home from "@/pages/Home";
 import PublicInvoice from "@/pages/PublicInvoice";
 import Support from "@/pages/Support";
-import { RoleProvider, RoleHome } from "@/lib/role";
+import { RoleProvider, RoleHome, RequireSession } from "@/lib/role";
+import SetPassword from "@/pages/SetPassword";
 
 export default function App() {
   return (
@@ -38,9 +39,10 @@ export default function App() {
         <Routes>
           <Route path="/" element={<Login />} />
           <Route path="/soporte" element={<Support />} />
+          <Route path="/clave" element={<SetPassword />} />
           <Route path="/factura/:token" element={<PublicInvoice />} />
           <Route path="/cotizacion/:token" element={<PublicInvoice kind="cotizacion" />} />
-          <Route path="/app" element={<AppLayout />}>
+          <Route path="/app" element={<RequireSession><AppLayout /></RequireSession>}>
             <Route index element={<RoleHome />} />
             <Route path="inicio" element={<Home />} />
             <Route path="panel" element={<Dashboard />} />

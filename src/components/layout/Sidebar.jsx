@@ -4,12 +4,13 @@ import { NAV, HOME } from "./nav";
 import { LogoMark, Wordmark } from "./Logo";
 import { useDemo, buildApprovals } from "@/store/DemoStore";
 import { useRole } from "@/lib/role";
+import { API_MODE } from "@/lib/api";
 
 // rail: menú colapsado (solo íconos). Se despliega al pasar el mouse o al
 // recibir foco con el teclado; el contenedor (AppLayout) controla el ancho.
 export default function Sidebar({ onLinkClick, rail = false }) {
   const { state, productById } = useDemo();
-  const approvals = buildApprovals(state, productById).length;
+  const approvals = API_MODE ? 0 : buildApprovals(state, productById).length;
   const badges = { aprobaciones: approvals };
   const { user, label: roleLabel, can } = useRole();
   const sections = NAV.map((s) => ({ ...s, items: s.items.filter((i) => can.page(i.path)) })).filter((s) => s.items.length);

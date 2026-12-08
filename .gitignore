@@ -6,3 +6,8 @@ fuente/
 
 # Caché de herramientas de diseño
 .impeccable/
+
+# Variables locales
+.env
+.env.local
+.env.*.local

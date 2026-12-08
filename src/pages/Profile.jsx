@@ -9,6 +9,7 @@ import { Card, Segmented, Pill, RuleNote, ZONES, SearchInput } from "@/component
 import Modal, { ModalField } from "@/components/ui/Modal";
 import { modalStyles } from "@/components/ui/modalStyles";
 import { useRole, ROLES, ROLE_ORDER } from "@/lib/role";
+import { API_MODE } from "@/lib/api";
 import { money, fmtDateTime } from "@/lib/format";
 
 const TABS = [
@@ -23,7 +24,8 @@ export default function Profile() {
   const { can } = useRole();
   const isAdmin = can.users;
   const [params, setParams] = useSearchParams();
-  const tabs = TABS.filter((t) => !t.admin || isAdmin);
+  // Con servidor, por ahora solo "Mis datos": las demás pestañas aún no están conectadas
+  const tabs = TABS.filter((t) => (!t.admin || isAdmin) && (!API_MODE || t.value === "perfil"));
   const tab = tabs.find((t) => t.value === params.get("tab"))?.value ?? "perfil";
 
   return (
@@ -139,12 +141,14 @@ function MyData({ isAdmin }) {
 
       <Panel icon={UserRound} title="Contacto" text="Así te encuentran tus compañeros y te llegan los avisos.">
         <div className="grid gap-4">
-          <ModalField label="Correo" hint="Es tu usuario para entrar.">
-            <input className={modalStyles.input} value={me.email} onChange={(e) => edit("email", e.target.value)} />
+          <ModalField label="Correo" hint={API_MODE ? "Es tu usuario para entrar. Lo cambia un Administrador." : "Es tu usuario para entrar."}>
+            <input className={modalStyles.input} value={me.email ?? ""} readOnly={API_MODE} onChange={(e) => edit("email", e.target.value)} />
           </ModalField>
-          <ModalField label="Teléfono">
-            <input className={modalStyles.input} value={me.phone} onChange={(e) => edit("phone", e.target.value)} />
-          </ModalField>
+          {!API_MODE && (
+            <ModalField label="Teléfono">
+              <input className={modalStyles.input} value={me.phone} onChange={(e) => edit("phone", e.target.value)} />
+            </ModalField>
+          )}
         </div>
       </Panel>
 
@@ -166,6 +170,7 @@ function MyData({ isAdmin }) {
         </div>
       </Panel>
 
+      {!API_MODE && (
       <Card className="p-5 sm:p-6 lg:col-span-2">
         <div className="flex flex-wrap items-center gap-4">
           <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-signal/25 text-signal-foreground">
@@ -180,6 +185,7 @@ function MyData({ isAdmin }) {
           </button>
         </div>
       </Card>
+      )}
 
       <Modal
         open={resetting}
