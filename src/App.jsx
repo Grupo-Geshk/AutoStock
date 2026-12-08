@@ -30,6 +30,7 @@ import Returns from "@/pages/Returns";
 import Home from "@/pages/Home";
 import PublicInvoice from "@/pages/PublicInvoice";
 import Support from "@/pages/Support";
+import Control from "@/pages/Control";
 import { RoleProvider, RoleHome, RequireSession } from "@/lib/role";
 import SetPassword from "@/pages/SetPassword";
 
@@ -53,7 +54,8 @@ export default function App() {
       <BrowserRouter>
         <Routes>
           <Route path="/" element={<Login />} />
-          <Route path="/soporte" element={<Support />} />
+          <Route path="/soporte" element={API_MODE ? <Navigate to="/control" replace /> : <Support />} />
+          <Route path="/control" element={API_MODE ? <Control /> : <Support />} />
           <Route path="/clave" element={<SetPassword />} />
           <Route path="/factura/:token" element={<PublicInvoice />} />
           <Route path="/cotizacion/:token" element={<PublicInvoice kind="cotizacion" />} />

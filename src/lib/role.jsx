@@ -123,7 +123,7 @@ function roleValue(role, me, login, logout, extra = {}) {
 }
 
 // La persona como la devuelve /api/auth/me, en la forma que usan las pantallas
-const fromApi = (m) => ({ id: m.id, name: m.name, email: m.email, role: m.role, title: m.title, active: true, isSupport: m.isSupport });
+const fromApi = (m) => ({ id: m.id, name: m.name, email: m.email, role: m.role, title: m.title, active: true, isSupport: m.isSupport, local: m.local });
 
 export function RoleProvider({ children }) {
   return API_MODE ? <ApiRoleProvider>{children}</ApiRoleProvider> : <DemoRoleProvider>{children}</DemoRoleProvider>;
@@ -135,7 +135,8 @@ function ApiRoleProvider({ children }) {
 
   useEffect(() => {
     let alive = true;
-    refreshSession().then((m) => alive && setMe(m ? fromApi(m) : null));
+    // La sesión del superadmin es del panel de control (/control), no de un autorepuesto
+    refreshSession().then((m) => alive && setMe(m && !m.isSupport ? fromApi(m) : null));
     return () => {
       alive = false;
     };
@@ -152,7 +153,6 @@ function ApiRoleProvider({ children }) {
       setMe(null);
     };
     if (!me) return { loading: me === undefined, signedIn: false, me: null, login, logout, can: { page: () => false } };
-    // Soporte solo administra usuarios; se trata como Administrador para las pantallas
     return roleValue(ROLES[me.role] ? me.role : "admin", me, login, logout, { signedIn: true, loading: false });
   }, [me]);
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
