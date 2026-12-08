@@ -3,10 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { ArrowRight, ArrowUpRight, CornerDownLeft, FileText, MessageSquareText, Users, X } from "lucide-react";
 import { useDemo, computeMetrics, buildApprovals, available } from "@/store/DemoStore";
 import { useRole } from "@/lib/role";
-import { API_MODE } from "@/lib/api";
 
-// Con servidor, el Inicio no cuenta ni busca en los datos de la demo
-const NO_DATA = { products: [], clients: [], sales: [], specialOrders: [], tallerRequests: [], returns: [], purchases: [] };
 import { money } from "@/lib/format";
 import { Thumb } from "@/components/ui/kit";
 import { NAV, AREAS, SHORT, KEYWORDS, INTENTS } from "@/components/layout/nav";
@@ -144,7 +141,7 @@ function AreaDialog({ section, sections, from, onSwitch, onClose }) {
     from?.focus({ preventScroll: true });
   };
 
-  const pending = API_MODE ? {} : {
+  const pending = {
     aprobaciones: buildApprovals(state, productById).length,
     ventas: state.sales.filter((s) => s.status === "precio_por_autorizar" || (s.status === "aprobada" && s.payments.some((p) => !p.verified))).length,
     taller: state.tallerRequests.filter((r) => ["pendiente_aprobacion", "solicitada", "reservada"].includes(r.status)).length,
@@ -233,7 +230,7 @@ function QuickChips() {
   const { can, pages } = useRole();
   const m = useMemo(() => computeMetrics(state, productById), [state, productById]);
 
-  const chips = can.page("panel") && !API_MODE
+  const chips = can.page("panel")
     ? [
         { to: "/app/panel", Icon: INTENTS[0].Icon, label: "Hoy", value: money(m.salesToday) },
         { to: "/app/panel?vista=analisis", Icon: INTENTS[1].Icon, label: "Análisis", value: can.costs ? `margen ${(m.margin * 100).toFixed(1)} %` : money(m.salesMonth) },
@@ -262,8 +259,7 @@ function QuickChips() {
 // Buscador tipo chat: entiende palabras sueltas y propone a dónde ir
 // ---------------------------------------------------------------------------
 function useAnswer(q) {
-  const { state: demo } = useDemo();
-  const state = API_MODE ? NO_DATA : demo;
+  const { state } = useDemo();
   const { can } = useRole();
   return useMemo(() => {
     const f = fold(q);

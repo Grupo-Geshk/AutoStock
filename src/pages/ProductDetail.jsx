@@ -12,6 +12,7 @@ import { useRole } from "@/lib/role";
 import { fieldsFor, fmtMeasure, hasValue, missingOf, pendingOf, codeOf, brandOf, PRODUCT_STATUS, altCodesOf, supplierCodeOf, sharedAltCode } from "@/lib/catalog";
 import PartEditModal from "@/components/catalog/PartEditModal";
 import { BrandsCard, AltCodesEdit } from "@/components/catalog/Brands";
+import { API_MODE } from "@/lib/api";
 import CompatFields, { emptyCompat, compatMissing, toCompat, compatDetail } from "@/components/catalog/CompatFields";
 
 export default function ProductDetail() {
@@ -71,9 +72,12 @@ export default function ProductDetail() {
           <button className={modalStyles.secondary} onClick={() => setModal("transfer")}>
             <ArrowLeftRight size={16} /> Trasladar
           </button>
-          <button className={modalStyles.secondary} onClick={() => setModal("reserve")}>
-            <Lock size={16} /> Reservar
-          </button>
+          {/* Con servidor las reservas salen de las cotizaciones aprobadas y del Taller */}
+          {!API_MODE && (
+            <button className={modalStyles.secondary} onClick={() => setModal("reserve")}>
+              <Lock size={16} /> Reservar
+            </button>
+          )}
           {can.page("compras") && (
             <Link to={`/app/compras/nueva?add=${p.id}`} className={modalStyles.secondary}>
               <ShoppingCart size={16} /> Comprar

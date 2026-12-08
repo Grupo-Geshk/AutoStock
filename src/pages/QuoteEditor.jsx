@@ -52,7 +52,7 @@ export default function QuoteEditor() {
 
   const [view, setView] = useState("interna");
   const [format, setFormat] = useDocFormat();
-  const [clientId, setClientId] = useState(() => (clientById[params.get("cliente")] ? params.get("cliente") : "c1"));
+  const [clientId, setClientId] = useState(() => (clientById[params.get("cliente")] ? params.get("cliente") : clientById.cf ? "cf" : "c1"));
   const client = clientById[clientId];
   const [vehicle, setVehicle] = useState(client?.vehicles[0] || "");
   const [lines, setLines] = useState(() =>

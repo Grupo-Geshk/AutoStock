@@ -24,8 +24,7 @@ export default function Profile() {
   const { can } = useRole();
   const isAdmin = can.users;
   const [params, setParams] = useSearchParams();
-  // Con servidor, por ahora solo "Mis datos": las demás pestañas aún no están conectadas
-  const tabs = TABS.filter((t) => (!t.admin || isAdmin) && (!API_MODE || t.value === "perfil"));
+  const tabs = TABS.filter((t) => !t.admin || isAdmin);
   const tab = tabs.find((t) => t.value === params.get("tab"))?.value ?? "perfil";
 
   return (

@@ -1,5 +1,7 @@
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { DemoStoreProvider } from "@/store/DemoStore";
+import { ApiStoreProvider } from "@/store/ApiStore";
+import { API_MODE } from "@/lib/api";
 import AppLayout from "@/components/layout/AppLayout";
 import Login from "@/pages/Login";
 import Dashboard from "@/pages/Dashboard";
@@ -31,10 +33,23 @@ import Support from "@/pages/Support";
 import { RoleProvider, RoleHome, RequireSession } from "@/lib/role";
 import SetPassword from "@/pages/SetPassword";
 
+// Con servidor, los datos se cargan después de entrar (necesitan la sesión); en la demo, la
+// persona activa sale de los datos de la demo
+function Providers({ children }) {
+  return API_MODE ? (
+    <RoleProvider>
+      <ApiStoreProvider>{children}</ApiStoreProvider>
+    </RoleProvider>
+  ) : (
+    <DemoStoreProvider>
+      <RoleProvider>{children}</RoleProvider>
+    </DemoStoreProvider>
+  );
+}
+
 export default function App() {
   return (
-    <DemoStoreProvider>
-      <RoleProvider>
+    <Providers>
       <BrowserRouter>
         <Routes>
           <Route path="/" element={<Login />} />
@@ -74,7 +89,6 @@ export default function App() {
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </BrowserRouter>
-      </RoleProvider>
-    </DemoStoreProvider>
+    </Providers>
   );
 }

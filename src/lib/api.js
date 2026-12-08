@@ -8,10 +8,8 @@
 // sesión es del mismo sitio y ningún navegador la bloquea.
 export const API_MODE = import.meta.env.VITE_BACKEND ? import.meta.env.VITE_BACKEND === "api" : import.meta.env.PROD;
 
-// Secciones que ya leen y guardan en el servidor. Las demás, con servidor, se muestran "en conexión"
-// en lugar de datos de demostración. Se agregan aquí a medida que se conectan.
-export const CONNECTED_PAGES = new Set(["inicio", "perfil"]);
-export const isConnected = (page) => !API_MODE || CONNECTED_PAGES.has(page);
+// Todas las secciones leen y guardan en el servidor (store/ApiStore)
+export const isConnected = () => true;
 const BASE = "/api";
 const DEVICE_KEY = "autostock-equipo";
 

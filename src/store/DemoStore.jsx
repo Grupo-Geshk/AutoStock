@@ -412,7 +412,7 @@ function migrateReturn(r) {
 }
 
 // Cliente vacío con todos los campos del modelo (ver lib/clients.js)
-const EMPTY_CLIENT = () => ({
+export const EMPTY_CLIENT = () => ({
   name: "",
   kind: "natural",
   phones: [],
@@ -673,7 +673,7 @@ function logChanges(state, next, action) {
   return log.length === (next.statusLog || []).length ? next : { ...next, statusLog: log };
 }
 
-function reducer(state, action) {
+export function reducer(state, action) {
   return logChanges(state, reconcile(state, action), action);
 }
 
@@ -1645,6 +1645,8 @@ function baseReducer(state, action) {
 // Contexto
 // ---------------------------------------------------------------------------
 const Ctx = createContext(null);
+// El proveedor conectado al servidor (ApiStore) entrega el mismo contexto
+export const StoreCtx = Ctx;
 
 export function DemoStoreProvider({ children }) {
   const [state, dispatch] = useReducer(reducer, undefined, load);

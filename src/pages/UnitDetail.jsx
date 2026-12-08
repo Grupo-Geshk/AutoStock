@@ -1,7 +1,7 @@
 // Ficha de una unidad: una pieza física concreta. Dice de qué grupo y compra
 // viene, cuándo llegó, dónde está o a quién se entregó, y todo lo que le pasó.
 // Desde aquí se separa solo esa unidad (cuarentena, reclamo) sin tocar el resto.
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { ChevronRight, ShieldAlert, Undo2, Tag, Printer, History, PackageCheck, Truck, MapPin, Receipt, Wrench, Barcode } from "lucide-react";
 import { useDemo, findUnit, physical, UNIT_STATUS } from "@/store/DemoStore";
@@ -13,6 +13,7 @@ import { UnitStatus, unitShort } from "@/components/inventory/Units";
 import { fmtDate, fmtDateTime } from "@/lib/format";
 import { codeOf, brandOf } from "@/lib/catalog";
 import { useRole } from "@/lib/role";
+import { API_MODE, api } from "@/lib/api";
 
 const DAY = 864e5;
 const days = (from, to = Date.now()) => Math.max(0, Math.floor((new Date(to) - new Date(from)) / DAY));
@@ -22,7 +23,21 @@ export default function UnitDetail() {
   const { state, dispatch, clientById } = useDemo();
   const { can, user } = useRole();
   const [modal, setModal] = useState(null); // cuarentena | reclamo | serie | etiqueta
-  const found = findUnit(state, uid);
+  const local = findUnit(state, uid);
+  // Con servidor, la historia completa de la unidad se pide al abrirla
+  const [history, setHistory] = useState(null);
+  useEffect(() => {
+    if (!API_MODE) return;
+    let alive = true;
+    api.get(`/inventory/units/${encodeURIComponent(uid)}/history`).then((h) => alive && setHistory(h)).catch(() => {});
+    return () => {
+      alive = false;
+    };
+  }, [uid, state]);
+  const found =
+    local && history?.length
+      ? { ...local, unit: { ...local.unit, events: history.map((e) => ({ at: e.at, type: e.type, ref: e.ref, from: e.from, to: e.to, by: e.by, note: e.note })) } }
+      : local;
   if (!found)
     return <EmptyState title="Unidad no encontrada" text={`No hay ninguna unidad con el código ${uid}.`} action={<Link className={modalStyles.secondary} to="/app/catalogo">Volver al catálogo</Link>} />;
 
